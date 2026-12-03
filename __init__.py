@@ -36,7 +36,11 @@ def register(ctx) -> None:
         return out
 
     def handle_tool(args, **kwargs):
-        return fleet_data.board(settings())
+        # Tool contract: return TEXT, not a dict (dicts are rejected by the
+        # kernel as "unsupported result type"). /fleet renders its own table.
+        import json
+
+        return json.dumps(fleet_data.board(settings()), ensure_ascii=False, indent=2)
 
     def handle_slash(raw_args: str = "", **kwargs) -> str:
         return fleet_data.render_text(fleet_data.board(settings()))
